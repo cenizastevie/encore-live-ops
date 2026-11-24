@@ -72,6 +72,40 @@ Put this inline comment inside the resource block:
 | Skip only Checkov, once (PowerShell) | `$env:SKIP = "terraform_checkov"; git commit -m "message"; Remove-Item Env:SKIP` |
 | Skip only Checkov, once (cmd) | `set SKIP=terraform_checkov && git commit -m "message" && set SKIP=` |
 
+## kind (local Kubernetes)
+
+Cluster is named `encore`, so the kubectl context is `kind-encore`. Docker Desktop
+must be running. The cluster does not survive Docker restarts reliably; if it
+misbehaves, delete and recreate it from the config.
+
+| What | Command |
+|---|---|
+| Create the cluster **and** namespaces (idempotent, re-runnable) | `sh kind/setup.sh` |
+| Create only the cluster | `kind create cluster --config kind/kind-config.yaml` |
+| List clusters | `kind get clusters` |
+| Check nodes | `kubectl get nodes --context kind-encore` |
+| Delete the cluster | `kind delete cluster --name encore` |
+
+### Namespaces
+
+Created by `kind/setup.sh` (edit its `NAMESPACES` list to add more), so a fresh
+cluster gets them automatically.
+
+| What | Command |
+|---|---|
+| List namespaces | `kubectl get ns --context kind-encore` |
+| Create one manually (not tracked in the repo) | `kubectl create namespace <name> --context kind-encore` |
+
+## Helm (via Docker wrapper)
+
+`helm.exe` is blocked by Windows Application Control, so use the wrapper. Anywhere
+a doc says `helm ...`, run `sh tools/helm/helm.sh ...`. See `tools/README.md`.
+
+| What | Command |
+|---|---|
+| Helm version | `sh tools/helm/helm.sh version --short` |
+| List releases in all namespaces | `sh tools/helm/helm.sh list -A` |
+
 ## Troubleshooting
 
 | Symptom | Fix |
