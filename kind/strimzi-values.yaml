@@ -1,0 +1,31 @@
+# Helm values for the Strimzi operator (chart strimzi-kafka-operator 1.3.1).
+# Only settings that differ from the chart defaults are listed here.
+# See all options with:
+#   sh tools/helm/helm.sh show values oci://quay.io/strimzi-helm/strimzi-kafka-operator --version 1.3.1
+
+# Namespaces the operator watches for Kafka, KafkaTopic, KafkaUser, etc.
+# The operator itself runs in `strimzi-operator` (the Helm release namespace);
+# the Kafka cluster lives in `kafka`. Listing it explicitly makes the operator
+# manage resources there, and the chart creates the matching RoleBindings in
+# that namespace. Never use watchAnyNamespace: true here: it needs cluster-wide
+# RBAC, which breaks least privilege.
+watchNamespaces:
+  - kafka
+
+# A single replica is enough locally. The operator is a controller, not the
+# data path: if it is down, existing Kafka brokers keep serving traffic, but
+# no reconciliation (scaling, rolling updates) happens until it is back.
+# Revisit for staging (leader election supports more than one replica).
+replicas: 1
+
+# Requests = what the scheduler reserves; limits = the hard cap. The chart's
+# defaults are 384Mi memory and a 1 CPU limit. Keeping memory request equal to
+# limit avoids the operator being OOM-killed under pressure from other pods.
+# The CPU limit is lowered for a laptop; raise it if reconciles feel slow.
+resources:
+  requests:
+    memory: 384Mi
+    cpu: 200m
+  limits:
+    memory: 384Mi
+    cpu: 500m

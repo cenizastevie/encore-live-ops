@@ -106,6 +106,33 @@ a doc says `helm ...`, run `sh tools/helm/helm.sh ...`. See `tools/README.md`.
 | Helm version | `sh tools/helm/helm.sh version --short` |
 | List releases in all namespaces | `sh tools/helm/helm.sh list -A` |
 
+### Strimzi operator
+
+Installs only the operator (into `strimzi-operator`, watching `kafka` and its own
+namespace). It creates no Kafka brokers. Settings are in `kind/strimzi-values.yaml`.
+Run from the repo root, after `sh kind/setup.sh`.
+
+Install (needed again after recreating the cluster):
+
+```sh
+sh tools/helm/helm.sh install strimzi oci://quay.io/strimzi-helm/strimzi-kafka-operator \
+  --version 1.3.1 --namespace strimzi-operator -f kind/strimzi-values.yaml --wait
+```
+
+Dry-run (render the manifests without applying them):
+
+```sh
+sh tools/helm/helm.sh template strimzi oci://quay.io/strimzi-helm/strimzi-kafka-operator \
+  --version 1.3.1 --namespace strimzi-operator -f kind/strimzi-values.yaml
+```
+
+| What | Command |
+|---|---|
+| Check the operator pod | `kubectl get pods -n strimzi-operator --context kind-encore` |
+| Check the CRDs | `kubectl get crd --context kind-encore -o name \| grep strimzi` |
+| Check RBAC in the watched namespace | `kubectl get rolebinding -n kafka --context kind-encore` |
+| Operator logs | `kubectl logs -n strimzi-operator deploy/strimzi-cluster-operator --context kind-encore` |
+
 ## Troubleshooting
 
 | Symptom | Fix |
