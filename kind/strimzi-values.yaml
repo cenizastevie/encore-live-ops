@@ -9,6 +9,8 @@
 # manage resources there, and the chart creates the matching RoleBindings in
 # that namespace. Never use watchAnyNamespace: true here: it needs cluster-wide
 # RBAC, which breaks least privilege.
+# This list ADDS to the release namespace rather than replacing it, so the
+# operator watches both `kafka` and `strimzi-operator`.
 watchNamespaces:
   - kafka
 
@@ -20,7 +22,9 @@ replicas: 1
 
 # Requests = what the scheduler reserves; limits = the hard cap. The chart's
 # defaults are 384Mi memory and a 1 CPU limit. Keeping memory request equal to
-# limit avoids the operator being OOM-killed under pressure from other pods.
+# limit reserves all the memory the operator may use, which makes it less likely
+# to be evicted or killed when the node runs short. It is still OOM-killed if it
+# exceeds its own limit.
 # The CPU limit is lowered for a laptop; raise it if reconciles feel slow.
 resources:
   requests:
