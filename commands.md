@@ -133,6 +133,35 @@ sh tools/helm/helm.sh template strimzi oci://quay.io/strimzi-helm/strimzi-kafka-
 | Check RBAC in the watched namespace | `kubectl get rolebinding -n kafka --context kind-encore` |
 | Operator logs | `kubectl logs -n strimzi-operator deploy/strimzi-cluster-operator --context kind-encore` |
 
+### ECK operator
+
+Installs only the operator (into `elastic-operator`, managing `elastic`). It
+creates no Elasticsearch or Kibana. Settings are in `kind/eck-values.yaml`.
+Run from the repo root, after `sh kind/setup.sh`.
+
+Install (needed again after recreating the cluster):
+
+```sh
+sh tools/helm/helm.sh install elastic-operator eck-operator \
+  --repo https://helm.elastic.co --version 3.5.0 \
+  --namespace elastic-operator -f kind/eck-values.yaml --wait
+```
+
+Dry-run (render the manifests without applying them):
+
+```sh
+sh tools/helm/helm.sh template elastic-operator eck-operator \
+  --repo https://helm.elastic.co --version 3.5.0 \
+  --namespace elastic-operator -f kind/eck-values.yaml
+```
+
+| What | Command |
+|---|---|
+| Check the operator pod | `kubectl get pods -n elastic-operator --context kind-encore` |
+| Check the CRDs | `kubectl get crd --context kind-encore -o name \| grep k8s.elastic.co` |
+| Check cluster-wide permissions | `kubectl describe clusterrole elastic-operator --context kind-encore` |
+| Operator logs | `kubectl logs -n elastic-operator sts/elastic-operator --context kind-encore` |
+
 ## Troubleshooting
 
 | Symptom | Fix |

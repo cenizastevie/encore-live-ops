@@ -8,8 +8,8 @@ CLUSTER="${KIND_CLUSTER:-encore}"
 CONTEXT="kind-$CLUSTER"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 
-# Namespaces this project needs. Add new ones here (e.g. elastic, encore).
-NAMESPACES="strimzi-operator kafka"
+# Namespaces this project needs. Add new ones here (e.g. encore).
+NAMESPACES="strimzi-operator kafka elastic-operator elastic"
 
 if kind get clusters | grep -qx "$CLUSTER"; then
     echo "kind cluster '$CLUSTER' already exists, skipping create."
