@@ -18,6 +18,9 @@ RUN useradd --create-home hooks \
     && chown -R hooks:hooks /home/hooks
 USER hooks
 ENV PRE_COMMIT_HOME=/home/hooks/.cache/pre-commit
+# Keep tflint plugins inside the cached volume so `tflint --init` downloads the
+# AWS ruleset once, not on every `docker run --rm`.
+ENV TFLINT_PLUGIN_DIR=/home/hooks/.cache/pre-commit/tflint-plugins
 
 # The repo is bind-mounted from the host, owned by a different user.
 RUN git config --global --add safe.directory '*' \

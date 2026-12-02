@@ -7,6 +7,10 @@ repos:
       - id: terraform_fmt
       - id: terraform_validate
       - id: terraform_tflint
+        args:
+          # The hook runs tflint from inside each Terraform directory, so point
+          # every directory at the single repo-root config.
+          - --args=--config=__GIT_WORKING_DIR__/.tflint.hcl
       - id: terraform_checkov
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
