@@ -11,6 +11,13 @@ repos:
           # The hook runs tflint from inside each Terraform directory, so point
           # every directory at the single repo-root config.
           - --args=--config=__GIT_WORKING_DIR__/.tflint.hcl
+          # Only Error-level findings block a commit. Warnings pass, and
+          # pre-commit hides output from passing hooks, so they are not shown.
+          - --args=--minimum-failure-severity=error
+      # checkov: deliberately no --hard-fail-on/--soft-fail-on. Without a Prisma
+      # API key its checks carry no severity, so a HIGH filter would pass
+      # everything. It fails on any finding; accept risks with a documented
+      # `# checkov:skip=ID:reason` inline.
       - id: terraform_checkov
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
