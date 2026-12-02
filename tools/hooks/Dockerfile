@@ -1,4 +1,4 @@
-FROM hashicorp/terraform:1.17 AS terraform
+FROM hashicorp/terraform:1.17.2 AS terraform
 FROM ghcr.io/terraform-linters/tflint:v0.53.0 AS tflint
 
 FROM python:3.12-slim
@@ -10,7 +10,9 @@ RUN apt-get update \
 COPY --from=terraform /bin/terraform /usr/local/bin/terraform
 COPY --from=tflint /usr/local/bin/tflint /usr/local/bin/tflint
 
-RUN pip install --no-cache-dir pre-commit checkov ruff mypy pytest
+# checkov is pinned: a new release can add rules and fail commits that passed
+# yesterday. Bump deliberately, then rerun the hooks on all files.
+RUN pip install --no-cache-dir pre-commit checkov==3.4.14 ruff mypy pytest
 
 # Non-root user; pre-commit's cache lives in a path we can mount a volume over.
 RUN useradd --create-home hooks \
