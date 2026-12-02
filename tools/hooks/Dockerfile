@@ -1,4 +1,4 @@
-FROM hashicorp/terraform:1.9 AS terraform
+FROM hashicorp/terraform:1.17 AS terraform
 FROM ghcr.io/terraform-linters/tflint:v0.53.0 AS tflint
 
 FROM python:3.12-slim
@@ -23,6 +23,12 @@ ENV PRE_COMMIT_HOME=/home/hooks/.cache/pre-commit
 RUN git config --global --add safe.directory '*' \
     && git config --global core.autocrlf true \
     && git config --global core.fileMode false
+
+# autocrlf=true would also turn the LF shell scripts in pre-commit's cloned hook
+# repos into CRLF, which bash cannot run. Force LF for *.sh in every repo, plus
+# pre-commit-terraform's extensionless lib_getopt, which its hooks source.
+RUN printf '*.sh text eol=lf\nlib_getopt text eol=lf\n' > /home/hooks/.gitattributes \
+    && git config --global core.attributesFile /home/hooks/.gitattributes
 
 WORKDIR /repo
 ENTRYPOINT ["pre-commit"]
