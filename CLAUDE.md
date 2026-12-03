@@ -28,6 +28,14 @@ Terraform, Kubernetes manifests, Helm charts, and application code (e.g.
 generated directly on request, since writing them isn't part of what Steven
 is here to learn.
 
+## Dev tooling
+
+Windows Application Control blocks unsigned native binaries on Steven's
+machine (e.g. `helm.exe`), so dev tools run inside Docker via wrapper scripts
+in `tools/`. Use those instead of expecting a native binary on PATH. See
+[tools/README.md](tools/README.md) for what exists and how to use it
+(containerized pre-commit hooks, `tools/helm/helm.sh`).
+
 ## What's allowed
 
 - **Reviewing code Steven has already written.** Point out bugs, security
