@@ -1,0 +1,27 @@
+# Helm values for the ECK operator (chart eck-operator 3.5.0).
+# Only settings this project cares about are listed. See all options with:
+#   sh tools/helm/helm.sh show values eck-operator --repo https://helm.elastic.co --version 3.5.0
+
+# Namespaces the operator manages (Elasticsearch, Kibana, Beat, ...). The
+# operator runs in `elastic-operator`; the Elastic stack will live in `elastic`.
+# The chart default (empty) manages ALL namespaces.
+# NOTE: this limits what the operator acts on, NOT its RBAC. With the default
+# createClusterScopedResources: true it is bound by a ClusterRoleBinding, so it
+# can still read and write Secrets in every namespace.
+# TODO (before staging): evaluate ECK's restricted, namespace-scoped install.
+managedNamespaces:
+  - elastic
+
+# One replica is enough locally. As with Strimzi, the operator is not in the
+# data path: Elasticsearch keeps serving if it is down, but changes wait.
+replicaCount: 1
+
+# Chart defaults are a 150Mi memory request with a 1Gi limit. Request = limit
+# for memory reserves what the pod may use; the CPU limit is lowered for a laptop.
+resources:
+  requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi

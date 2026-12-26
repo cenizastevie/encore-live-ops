@@ -1,0 +1,16 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: encore
+# Kubernetes 1.37 to match the EKS version targeted for staging.
+# Keep these images in sync with the Terraform EKS cluster version.
+nodes:
+  # Control plane: API server, scheduler, etcd. No workloads scheduled here
+  # by default (it carries a NoSchedule taint).
+  - role: control-plane
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+  # Two workers so pods can spread across nodes (e.g. Kafka brokers with
+  # anti-affinity). Add a third if your Docker memory allows.
+  - role: worker
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+  - role: worker
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
